@@ -77,3 +77,40 @@ La hoja contiene únicamente estas columnas:
 - `porcentaje_avance`
 
 Abre el archivo generado y verifica que la única hoja sea `Resumen`.
+
+## Compilar como ejecutable Windows
+
+Para distribuir la interfaz gráfica como `.exe`, compila desde Windows.
+
+Activa el entorno virtual:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Instala las dependencias y PyInstaller:
+
+```powershell
+pip install -r requirements.txt
+pip install pyinstaller
+```
+
+Genera el ejecutable:
+
+```powershell
+pyinstaller --onefile --windowed --name GestorActivos gui.py
+```
+
+El archivo final quedará en:
+
+```text
+dist\GestorActivos.exe
+```
+
+Para probarlo:
+
+```powershell
+dist\GestorActivos.exe
+```
+
+Nota: lo recomendable es generar el `.exe` desde Windows. Si compilas desde Linux, PyInstaller generará un ejecutable para Linux, no para Windows.
