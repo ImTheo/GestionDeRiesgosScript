@@ -20,10 +20,10 @@ class ColumnMap:
 
 COLUMNS = ColumnMap()
 SUMMARY_COLUMNS = [
+    "nombre_archivo",
     "area",
     "total_activos",
     "activos_calificados",
     "activos_no_calificados",
     "porcentaje_avance",
 ]
-

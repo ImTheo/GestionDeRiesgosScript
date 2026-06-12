@@ -31,10 +31,13 @@ def read_asset_file(path: Path) -> FileResult:
     workbook = load_workbook(path, data_only=True, read_only=True)
     try:
         if SHEET_NAME not in workbook.sheetnames:
-            warnings.append(f"No existe la hoja exacta '{SHEET_NAME}'.")
-            return FileResult(path=path, assets=[], warnings=warnings)
+            sheet = workbook.active
+            warnings.append(
+                f"No existe la hoja exacta '{SHEET_NAME}'; se usará la hoja activa '{sheet.title}'."
+            )
+        else:
+            sheet = workbook[SHEET_NAME]
 
-        sheet = workbook[SHEET_NAME]
         area = _extract_area(sheet, warnings)
         structure_warning = _has_structure_warning(sheet, warnings)
         assets: list[dict[str, Any]] = []
@@ -46,6 +49,7 @@ def read_asset_file(path: Path) -> FileResult:
 
             asset = {
                 "archivo_origen": str(path),
+                "nombre_archivo": path.name,
                 "area": area,
                 "fila_excel": row_number,
                 "codigo_activo": codigo,
@@ -117,4 +121,3 @@ def _suspicious_result_headers(sheet: Any) -> bool:
     as_ok = any("clasificación final" in value or "clasificacion final" in value for value in as_values)
     at_ok = any("importancia" in value and "activo" in value for value in at_values)
     return not (as_ok and at_ok)
-

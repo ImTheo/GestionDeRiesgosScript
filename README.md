@@ -33,6 +33,18 @@ pip install -r requirements.txt
 
 Coloca los archivos Excel dentro de la carpeta `input`.
 
+### Interfaz gráfica
+
+Ejecuta:
+
+```bash
+python gui.py
+```
+
+En la ventana, selecciona la carpeta con los archivos Excel y luego elige la ubicación y nombre del archivo `.xlsx` de salida.
+
+### Línea de comandos
+
 Ejecuta:
 
 ```bash
@@ -57,6 +69,7 @@ El script genera un archivo `.xlsx` con una sola hoja llamada `Resumen`.
 
 La hoja contiene únicamente estas columnas:
 
+- `nombre_archivo`
 - `area`
 - `total_activos`
 - `activos_calificados`
@@ -64,4 +77,3 @@ La hoja contiene únicamente estas columnas:
 - `porcentaje_avance`
 
 Abre el archivo generado y verifica que la única hoja sea `Resumen`.
-
