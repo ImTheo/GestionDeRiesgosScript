@@ -1,0 +1,2 @@
+"""Asset report checker application."""
+

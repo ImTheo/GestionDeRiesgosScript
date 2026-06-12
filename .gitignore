@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Packaging and tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Local environment files
+.env
+.env.*
+
+# Generated reports and local input files
+output/
+input/*
+!input/.gitkeep
+
+# Excel temporary files
+~$*.xlsx
+~$*.xlsm
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
