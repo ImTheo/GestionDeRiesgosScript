@@ -3,22 +3,32 @@ from dataclasses import dataclass
 
 SHEET_NAME = "Activos de Información"
 DEFAULT_AREA = "Área no detectada"
-START_ROW = 17
+START_ROW = 18
 
 
 @dataclass(frozen=True)
 class ColumnMap:
-    codigo_activo: str = "A"
-    nombre_activo: str = "B"
-    descripcion: str = "C"
-    custodio: str = "D"
-    propietario: str = "E"
-    responsable: str = "F"
-    clasificacion_final: str = "AS"
-    importancia_activo: str = "AT"
+    codigo_activo: str = "D"
+    nombre_activo: str = "E"
+    descripcion: str = "F"
+    custodio: str = "I"
+    propietario: str = "H"
+    responsable: str = "J"
+    clasificacion_final: str = "AI"
+    importancia_activo: str = "AJ"
 
 
 COLUMNS = ColumnMap()
+COLUMN_HEADERS = {
+    "codigo_activo": "código de activo",
+    "nombre_activo": "nombre activo",
+    "descripcion": "descripción",
+    "custodio": "custodio",
+    "propietario": "propietario de activo",
+    "responsable": "responsable",
+    "clasificacion_final": "clasificación final",
+    "importancia_activo": "importancia del activo",
+}
 SUMMARY_COLUMNS = [
     "nombre_archivo",
     "area",

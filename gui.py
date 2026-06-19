@@ -17,7 +17,7 @@ class AssetReportApp(tk.Tk):
         super().__init__()
         self.title("Resumen de Activos")
         self.geometry("520x330")
-        self.minsize(500, 320)
+        self.minsize(700, 520)
         self.configure(bg="#f4f6f8")
 
         self.status_var = tk.StringVar(value="Seleccione una carpeta para iniciar.")

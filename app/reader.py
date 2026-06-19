@@ -1,11 +1,11 @@
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
-from openpyxl.utils.cell import column_index_from_string
 
-from app.config import COLUMNS, DEFAULT_AREA, SHEET_NAME, START_ROW
+from app.config import COLUMN_HEADERS, COLUMNS, DEFAULT_AREA, SHEET_NAME, START_ROW
 from app.validator import normalize_text, validate_asset
 
 
@@ -31,29 +31,26 @@ def read_asset_file(path: Path) -> FileResult:
     workbook = load_workbook(path, data_only=True, read_only=True)
     try:
         if SHEET_NAME not in workbook.sheetnames:
-            sheet = workbook.active
-            warnings.append(
-                f"No existe la hoja exacta '{SHEET_NAME}'; se usará la hoja activa '{sheet.title}'."
-            )
-        else:
-            sheet = workbook[SHEET_NAME]
+            raise ValueError(f"no existe la hoja requerida '{SHEET_NAME}'")
 
+        sheet = workbook[SHEET_NAME]
+        _validate_column_map(sheet)
         area = _extract_area(sheet, warnings)
-        structure_warning = _has_structure_warning(sheet, warnings)
         assets: list[dict[str, Any]] = []
 
         for row_number in range(START_ROW, sheet.max_row + 1):
-            codigo = sheet[f"{COLUMNS.codigo_activo}{row_number}"].value
-            if normalize_text(codigo) == "":
+            nombre_activo = sheet[f"{COLUMNS.nombre_activo}{row_number}"].value
+            if normalize_text(nombre_activo) == "":
                 continue
 
+            codigo = sheet[f"{COLUMNS.codigo_activo}{row_number}"].value
             asset = {
                 "archivo_origen": str(path),
                 "nombre_archivo": path.name,
                 "area": area,
                 "fila_excel": row_number,
                 "codigo_activo": codigo,
-                "nombre_activo": sheet[f"{COLUMNS.nombre_activo}{row_number}"].value,
+                "nombre_activo": nombre_activo,
                 "descripcion": sheet[f"{COLUMNS.descripcion}{row_number}"].value,
                 "custodio": sheet[f"{COLUMNS.custodio}{row_number}"].value,
                 "propietario": sheet[f"{COLUMNS.propietario}{row_number}"].value,
@@ -61,7 +58,7 @@ def read_asset_file(path: Path) -> FileResult:
                 "clasificacion_final": sheet[f"{COLUMNS.clasificacion_final}{row_number}"].value,
                 "importancia_activo": sheet[f"{COLUMNS.importancia_activo}{row_number}"].value,
             }
-            validation = validate_asset(asset, structure_warning=structure_warning)
+            validation = validate_asset(asset)
             asset["calificado"] = validation.is_qualified
             assets.append(asset)
 
@@ -71,7 +68,7 @@ def read_asset_file(path: Path) -> FileResult:
 
 
 def _extract_area(sheet: Any, warnings: list[str]) -> str:
-    preferred_area = normalize_text(sheet["B7"].value)
+    preferred_area = normalize_text(sheet["B18"].value)
     if preferred_area:
         return preferred_area
 
@@ -87,37 +84,27 @@ def _extract_area(sheet: Any, warnings: list[str]) -> str:
     return DEFAULT_AREA
 
 
-def _has_structure_warning(sheet: Any, warnings: list[str]) -> bool:
-    at_index = column_index_from_string(COLUMNS.importancia_activo)
-    if sheet.max_column < at_index:
-        warnings.append("La hoja no tiene suficientes columnas para llegar hasta AT.")
-        return True
+def _validate_column_map(sheet: Any) -> None:
+    invalid_columns: list[str] = []
 
-    suspicious_headers = _suspicious_result_headers(sheet)
-    if suspicious_headers:
-        warnings.append(
-            "No se reconocen encabezados cercanos a AS/AT; los activos se contarán como no calificados."
+    for field, expected_header in COLUMN_HEADERS.items():
+        column = getattr(COLUMNS, field)
+        values = (
+            _normalize_header(sheet[f"{column}{row}"].value)
+            for row in range(1, START_ROW)
         )
-        return True
+        if not any(_normalize_header(expected_header) in value for value in values):
+            invalid_columns.append(f"{column} ({expected_header})")
 
-    return False
+    if invalid_columns:
+        details = ", ".join(invalid_columns)
+        raise ValueError(f"el mapa de columnas no coincide: {details}")
 
 
-def _suspicious_result_headers(sheet: Any) -> bool:
-    header_rows = range(max(1, START_ROW - 5), START_ROW)
-    as_values = [
-        normalize_text(sheet[f"{COLUMNS.clasificacion_final}{row}"].value).casefold()
-        for row in header_rows
-    ]
-    at_values = [
-        normalize_text(sheet[f"{COLUMNS.importancia_activo}{row}"].value).casefold()
-        for row in header_rows
-    ]
-
-    has_any_header = any(as_values) or any(at_values)
-    if not has_any_header:
-        return False
-
-    as_ok = any("clasificación final" in value or "clasificacion final" in value for value in as_values)
-    at_ok = any("importancia" in value and "activo" in value for value in at_values)
-    return not (as_ok and at_ok)
+def _normalize_header(value: Any) -> str:
+    text = " ".join(normalize_text(value).casefold().split())
+    return "".join(
+        character
+        for character in unicodedata.normalize("NFD", text)
+        if unicodedata.category(character) != "Mn"
+    )
